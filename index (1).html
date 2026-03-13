@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Editz — Cinematic Video Editing & Visual Storytelling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #020406;
+    --deep: #080c10;
+    --dark: #0d1117;
+    --card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.10);
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-glow: rgba(201,168,76,0.25);
+    --white: #f0ece4;
+    --muted: rgba(240,236,228,0.55);
+    --dim: rgba(240,236,228,0.3);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    top: 0; left: 0;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    top: 0; left: 0;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 9990;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 20px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(2,4,6,0.4);
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.4s;
+  }
+  nav.scrolled {
+    padding: 14px 60px;
+    background: rgba(2,4,6,0.75);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 10px 28px;
+    border: 1px solid var(--gold);
+    color: var(--gold) !important;
+    border-radius: 2px;
+    font-size: 11px !important;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s !important;
+    background: transparent;
+  }
+  .nav-cta:hover {
+    background: var(--gold) !important;
+    color: var(--black) !important;
+  }
+  .nav-cta::after { display: none !important; }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 26px;
+    height: 1.5px;
+    background: var(--white);
+    transition: all 0.3s;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-video-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-video-bg video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+    filter: saturate(0.6) contrast(1.1);
+  }
+  .hero-video-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(2,4,6,0.3) 0%,
+      rgba(2,4,6,0.1) 40%,
+      rgba(2,4,6,0.6) 80%,
+      var(--black) 100%
+    );
+  }
+  /* Fallback cinematic bg if no video */
+  .hero-cinematic-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(201,168,76,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      linear-gradient(160deg, #020406 0%, #0a0f14 40%, #060a0d 100%);
+  }
+  .hero-cinematic-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.008) 2px, rgba(255,255,255,0.008) 4px);
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 20px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 14vw, 180px);
+    line-height: 0.9;
+    letter-spacing: 6px;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1.2s 0.5s forwards;
+  }
+  .hero-title .accent { color: var(--gold); }
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(16px, 2.5vw, 24px);
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin: 20px 0 50px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s 0.8s forwards;
+  }
+  .hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1s 1.1s forwards;
+  }
+  .btn-primary {
+    padding: 16px 44px;
+    background: var(--gold);
+    color: var(--black);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 2px;
+    transition: all 0.3s;
+    border: 1px solid var(--gold);
+  }
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--gold);
+    box-shadow: 0 0 30px var(--gold-glow);
+  }
+  .btn-outline {
+    padding: 16px 44px;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: var(--white);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 30px var(--gold-glow);
+  }
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    animation: fadeIn 1s 1.8s forwards;
+  }
+  .hero-scroll span {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* SECTIONS */
+  section { position: relative; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    max-width: 560px;
+  }
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 32px 0;
+    opacity: 0.6;
+  }
+
+  /* ABOUT */
+  #about {
+    padding: 140px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-frame {
+    position: relative;
+    aspect-ratio: 4/5;
+    background: var(--deep);
+    border: 1px solid var(--glass-border);
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .about-frame-inner {
+    position: absolute;
+    inset: 16px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.07) 0%, transparent 60%);
+    border: 1px solid rgba(201,168,76,0.12);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .about-icon {
+    font-size: 80px;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px var(--gold-glow));
+  }
+  .about-frame-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 8px;
+    color: rgba(255,255,255,0.06);
+    text-align: center;
+  }
+  .about-badge {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    width: 120px;
+    height: 120px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 10px;
+  }
+  .about-badge .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--black);
+    line-height: 1;
+  }
+  .about-badge .label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--black);
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .about-corner {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    width: 40px;
+    height: 40px;
+    border-top: 2px solid var(--gold);
+    border-left: 2px solid var(--gold);
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 48px;
+  }
+  .stat-card {
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+  .about-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .skill-tag {
+    padding: 7px 16px;
+    border: 1px solid rgba(201,168,76,0.25);
+    color: var(--gold-light);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    background: rgba(201,168,76,0.04);
+  }
+
+  /* SERVICES */
+  #services {
+    padding: 140px 60px;
+    background: linear-gradient(to bottom, transparent, rgba(8,12,16,0.8) 20%, rgba(8,12,16,0.8) 80%, transparent);
+  }
+  .services-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .services-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+  .services-header .section-desc { margin: 0 auto; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .service-card {
+    padding: 48px 40px;
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .service-card:hover {
+    border-color: rgba(201,168,76,0.35);
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 40px rgba(201,168,76,0.06);
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: rgba(201,168,76,0.08);
+    line-height: 1;
+    position: absolute;
+    top: 24px;
+    right: 30px;
+    transition: color 0.5s;
+  }
+  .service-card:hover .service-num { color: rgba(201,168,76,0.15); }
+  .service-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    background: rgba(201,168,76,0.04);
+    transition: all 0.4s;
+  }
+  .service-card:hover .service-icon-wrap {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px var(--gold-glow);
+  }
+  .service-icon { font-size: 26px; }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .service-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .service-line {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(to right, var(--gold), var(--gold-light));
+    transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .service-card:hover .service-line { width: 100%; }
+
+  /* PORTFOLIO */
+  #portfolio {
+    padding: 140px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .portfolio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+  .portfolio-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 9px 22px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.06);
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+  .portfolio-item {
+    position: relative;
+    aspect-ratio: 16/10;
+    overflow: hidden;
+    background: var(--deep);
+    cursor: pointer;
+  }
+  .portfolio-item:first-child {
+    grid-column: span 2;
+    aspect-ratio: 16/9;
+  }
+  .portfolio-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), filter 0.8s;
+    filter: saturate(0.7) brightness(0.85);
+  }
+  .portfolio-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), filter 0.8s;
+    filter: saturate(0.7) brightness(0.85);
+  }
+  .portfolio-item:hover .portfolio-thumb,
+  .portfolio-item:hover .portfolio-thumb-placeholder {
+    transform: scale(1.08);
+    filter: saturate(1) brightness(1);
+  }
+  .portfolio-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(2,4,6,0.9) 0%, rgba(2,4,6,0.3) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    display: flex;
+    align-items: flex-end;
+    padding: 30px;
+  }
+  .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+  .portfolio-info {}
+  .portfolio-cat {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .portfolio-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+  .portfolio-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.3s;
+  }
+  .portfolio-link:hover { border-color: var(--gold); }
+  .portfolio-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    width: 64px;
+    height: 64px;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.4s;
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.08);
+  }
+  .portfolio-play svg { margin-left: 4px; }
+  .portfolio-item:hover .portfolio-play {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .portfolio-cta {
+    text-align: center;
+    margin-top: 60px;
+  }
+  .portfolio-cta p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+  }
+
+  /* INSTAGRAM SECTION */
+  #instagram {
+    padding: 100px 60px;
+    background: linear-gradient(to bottom, transparent, rgba(8,12,16,0.6) 20%, rgba(8,12,16,0.6) 80%, transparent);
+  }
+  .instagram-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .instagram-card {
+    margin-top: 60px;
+    padding: 60px;
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+  }
+  .instagram-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(201,168,76,0.04) 60deg, transparent 120deg);
+    animation: rotate 10s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  .ig-icon {
+    font-size: 56px;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .ig-handle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .ig-desc {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 40px;
+    line-height: 1.8;
+  }
+  .ig-meta {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .ig-stat .ig-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+  }
+  .ig-stat .ig-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* PROCESS */
+  #process {
+    padding: 140px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    margin-top: 80px;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 36px;
+    left: 60px;
+    right: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-glow), var(--gold), var(--gold-glow), transparent);
+    opacity: 0.4;
+  }
+  .process-step {
+    padding: 40px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .step-dot {
+    width: 72px;
+    height: 72px;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    background: var(--deep);
+    transition: all 0.4s;
+    position: relative;
+    z-index: 1;
+    font-size: 28px;
+  }
+  .process-step:hover .step-dot {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px var(--gold-glow);
+    background: rgba(201,168,76,0.08);
+  }
+  .step-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* CONTACT */
+  #contact {
+    padding: 140px 60px;
+    background: linear-gradient(to bottom, transparent, rgba(8,12,16,0.9) 10%, rgba(8,12,16,0.9) 90%, transparent);
+  }
+  .contact-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 100px;
+    align-items: start;
+  }
+  .contact-info {
+    padding-top: 10px;
+  }
+  .contact-detail {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    transition: all 0.4s;
+  }
+  .contact-detail:hover {
+    border-color: rgba(201,168,76,0.35);
+    transform: translateX(6px);
+    background: rgba(201,168,76,0.04);
+  }
+  .contact-icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    background: rgba(201,168,76,0.04);
+  }
+  .contact-detail-text {}
+  .contact-detail-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .contact-detail-val {
+    font-size: 15px;
+    color: var(--white);
+  }
+  .contact-form-wrap {
+    padding: 56px 48px;
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .form-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 40px;
+  }
+  .form-group {
+    margin-bottom: 24px;
+  }
+  .form-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .form-input, .form-textarea {
+    width: 100%;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: rgba(201,168,76,0.5);
+    background: rgba(201,168,76,0.03);
+    box-shadow: 0 0 20px rgba(201,168,76,0.08);
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--dim); }
+  .form-textarea {
+    resize: none;
+    min-height: 140px;
+  }
+  .form-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-submit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .form-submit:hover { box-shadow: 0 8px 30px var(--gold-glow); }
+  .form-submit:hover::before { left: 100%; }
+  .form-submit:active { transform: scale(0.99); }
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: var(--gold);
+    font-size: 14px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 60px 40px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 80px;
+    margin-bottom: 60px;
+  }
+  .footer-brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .footer-brand-name span { color: var(--gold); }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .footer-social {
+    display: flex;
+    gap: 12px;
+  }
+  .social-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 16px;
+    transition: all 0.3s;
+    background: var(--card);
+  }
+  .social-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.06);
+    box-shadow: 0 0 15px var(--gold-glow);
+  }
+  .footer-col-title {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .footer-links a {
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer-links a::before {
+    content: '—';
+    font-size: 10px;
+    color: rgba(201,168,76,0.4);
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-copy {
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 1px;
+  }
+  .footer-credit {
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .footer-credit span { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* MOBILE NAV MENU */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(2,4,6,0.97);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+  .mobile-close {
+    position: absolute;
+    top: 24px;
+    right: 30px;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 32px;
+    cursor: pointer;
+  }
+
+  /* GLOW LINE TOP */
+  .glow-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent 0%, var(--gold-glow) 30%, var(--gold) 50%, var(--gold-glow) 70%, transparent 100%);
+    margin-bottom: 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    #about { grid-template-columns: 1fr; gap: 60px; padding: 100px 40px; }
+    .about-visual { max-width: 500px; margin: 0 auto; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+    .portfolio-item:first-child { grid-column: span 2; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+    .process-steps::before { display: none; }
+    .contact-inner { grid-template-columns: 1fr; gap: 50px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 50px; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    nav.scrolled { padding: 12px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    #about, #services, #portfolio, #process, #contact, #instagram { padding: 80px 24px; }
+    .hero-title { font-size: clamp(60px, 16vw, 110px); }
+    .services-grid { grid-template-columns: 1fr; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .portfolio-item:first-child { grid-column: span 1; aspect-ratio: 16/10; }
+    .portfolio-item { aspect-ratio: 16/10; }
+    .process-steps { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+    .contact-form-wrap { padding: 36px 24px; }
+    .instagram-card { padding: 36px 24px; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    footer { padding: 60px 24px 30px; }
+  }
+
+  /* PLACEHOLDER GRADIENTS FOR PORTFOLIO */
+  .p1 { background: linear-gradient(135deg, #0a0f1a 0%, #1a1228 50%, #0a0a0f 100%); }
+  .p2 { background: linear-gradient(135deg, #0f1a0a 0%, #1a280e 50%, #0a0f0a 100%); }
+  .p3 { background: linear-gradient(135deg, #1a0a0a 0%, #281212 50%, #0f0a0a 100%); }
+  .p4 { background: linear-gradient(135deg, #0a1a1a 0%, #0e2828 50%, #0a0f0f 100%); }
+  .p5 { background: linear-gradient(135deg, #1a150a 0%, #28200e 50%, #0f0e0a 100%); }
+  .p6 { background: linear-gradient(135deg, #150a1a 0%, #200e28 50%, #0e0a0f 100%); }
+  .p-icon { font-size: 40px; opacity: 0.3; }
+  .p-label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#services" onclick="closeMobileMenu()">Services</a>
+  <a href="#portfolio" onclick="closeMobileMenu()">Portfolio</a>
+  <a href="#process" onclick="closeMobileMenu()">Process</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">UK<span> Editz</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="openMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-cinematic-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ &nbsp; Visual Storyteller &nbsp; ✦</p>
+    <h1 class="hero-title">UK<br><span class="accent">Editz</span></h1>
+    <p class="hero-tagline">Cinematic Video Editing &amp; Visual Storytelling</p>
+    <div class="hero-buttons">
+      <a href="#portfolio" class="btn-primary">View My Work</a>
+      <a href="#contact" class="btn-outline">Contact Me</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-corner"></div>
+    <div class="about-frame">
+      <div class="about-frame-inner">
+        <div class="about-icon">🎬</div>
+        <div class="about-frame-label">UK EDITZ</div>
+      </div>
+    </div>
+    <div class="about-badge">
+      <div class="num">5+</div>
+      <div class="label">Years of Experience</div>
+    </div>
+    <div class="about-stats">
+      <div class="stat-card reveal reveal-delay-1">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Projects Done</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Happy Clients</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-4">
+        <div class="stat-num">1M+</div>
+        <div class="stat-label">Views Generated</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-text reveal reveal-delay-2">
+    <p class="section-label">✦ &nbsp; About Me</p>
+    <h2 class="section-title">Crafting <em>Cinematic</em><br>Visual Stories</h2>
+    <div class="divider"></div>
+    <p class="section-desc">
+      I'm a passionate video editor and content creator specializing in cinematic edits, aesthetic storytelling, and engaging social media content. With a deep love for the art of visual storytelling, I transform raw footage into compelling narratives that captivate audiences and leave lasting impressions.
+    </p>
+    <br>
+    <p class="section-desc">
+      My expertise spans across editing reels, vlogs, short films, and creative visual storytelling — each project crafted with meticulous attention to pacing, color, and emotion. Every frame is an opportunity to tell a story that resonates.
+    </p>
+    <div class="about-skills">
+      <span class="skill-tag">Premiere Pro</span>
+      <span class="skill-tag">After Effects</span>
+      <span class="skill-tag">DaVinci Resolve</span>
+      <span class="skill-tag">CapCut Pro</span>
+      <span class="skill-tag">Color Grading</span>
+      <span class="skill-tag">Motion Graphics</span>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <p class="section-label">✦ &nbsp; What I Do</p>
+      <h2 class="section-title">Premium <em>Services</em><br>Tailored for You</h2>
+      <p class="section-desc">From social media reels to cinematic short films — every edit is crafted with precision, creativity, and a cinematic touch that sets your content apart.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">01</div>
+        <div class="service-icon-wrap"><span class="service-icon">🎞</span></div>
+        <h3 class="service-name">Cinematic Video Editing</h3>
+        <p class="service-desc">Hollywood-style editing with dramatic cuts, smooth transitions, and cinematic pacing that elevates every frame into art.</p>
+        <div class="service-line"></div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-num">02</div>
+        <div class="service-icon-wrap"><span class="service-icon">📱</span></div>
+        <h3 class="service-name">Instagram Reels Editing</h3>
+        <p class="service-desc">Viral-ready reels with trending transitions, perfect music sync, and aesthetic visuals that stop the scroll and grow your audience.</p>
+        <div class="service-line"></div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-num">03</div>
+        <div class="service-icon-wrap"><span class="service-icon">▶️</span></div>
+        <h3 class="service-name">YouTube Video Editing</h3>
+        <p class="service-desc">Engaging long-form edits with dynamic pacing, graphics overlays, and professional production value that keeps viewers watching.</p>
+        <div class="service-line"></div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-num">04</div>
+        <div class="service-icon-wrap"><span class="service-icon">🎬</span></div>
+        <h3 class="service-name">Short Film Editing</h3>
+        <p class="service-desc">Narrative-driven editing with emotional depth, precise cut timing, and sound design that brings your short film vision to life.</p>
+        <div class="service-line"></div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-num">05</div>
+        <div class="service-icon-wrap"><span class="service-icon">🎨</span></div>
+        <h3 class="service-name">Color Grading</h3>
+        <p class="service-desc">Professional LUT-based color grading from film emulation to vibrant social media aesthetics — setting the perfect mood for every story.</p>
+        <div class="service-line"></div>
+      </div>
+      <div class="service-card reveal reveal-delay-4">
+        <div class="service-num">06</div>
+        <div class="service-icon-wrap"><span class="service-icon">✨</span></div>
+        <h3 class="service-name">Aesthetic Video Editing</h3>
+        <p class="service-desc">Dreamy, moody, and visually striking edits designed for maximum aesthetic impact — perfect for personal brands and creative content.</p>
+        <div class="service-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="portfolio-header reveal">
+    <div>
+      <p class="section-label">✦ &nbsp; My Work</p>
+      <h2 class="section-title">Featured <em>Projects</em></h2>
+    </div>
+    <div class="portfolio-filters">
+      <button class="filter-btn active" onclick="filterPortfolio('all', this)">All</button>
+      <button class="filter-btn" onclick="filterPortfolio('cinematic', this)">Cinematic</button>
+      <button class="filter-btn" onclick="filterPortfolio('reel', this)">Reels</button>
+      <button class="filter-btn" onclick="filterPortfolio('vlog', this)">Vlogs</button>
+      <button class="filter-btn" onclick="filterPortfolio('film', this)">Short Film</button>
+    </div>
+  </div>
+
+  <div class="portfolio-grid reveal" id="portfolioGrid">
+    <div class="portfolio-item p1" data-cat="cinematic">
+      <div class="portfolio-thumb-placeholder p1">
+        <span class="p-icon">🎞</span>
+        <span class="p-label">Cinematic Reel</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Cinematic Edit</div>
+          <div class="portfolio-title">Urban Cinematic Reel</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item p2" data-cat="reel">
+      <div class="portfolio-thumb-placeholder p2">
+        <span class="p-icon">📱</span>
+        <span class="p-label">Aesthetic Edit</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Instagram Reel</div>
+          <div class="portfolio-title">Aesthetic Vibes Edit</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item p3" data-cat="vlog">
+      <div class="portfolio-thumb-placeholder p3">
+        <span class="p-icon">🎥</span>
+        <span class="p-label">Vlog Edit</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Vlog Edit</div>
+          <div class="portfolio-title">Travel Diary Vlog</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item p4" data-cat="film">
+      <div class="portfolio-thumb-placeholder p4">
+        <span class="p-icon">🎬</span>
+        <span class="p-label">Short Film</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Short Film</div>
+          <div class="portfolio-title">Fragments of Light</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item p5" data-cat="cinematic">
+      <div class="portfolio-thumb-placeholder p5">
+        <span class="p-icon">🌅</span>
+        <span class="p-label">Golden Hour Edit</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Social Media Edit</div>
+          <div class="portfolio-title">Golden Hour Mood</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item p6" data-cat="reel">
+      <div class="portfolio-thumb-placeholder p6">
+        <span class="p-icon">🎵</span>
+        <span class="p-label">Beat Sync Edit</span>
+      </div>
+      <div class="portfolio-play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="white"><path d="M0 0L14 8L0 16V0Z"/></svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-info">
+          <div class="portfolio-cat">Beat Sync Reel</div>
+          <div class="portfolio-title">Rhythm & Frame</div>
+          <a href="https://instagram.com/uk_editz.1" target="_blank" class="portfolio-link">View on Instagram →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portfolio-cta reveal">
+    <p>See all my work and latest edits on Instagram</p>
+    <a href="https://instagram.com/uk_editz.1" target="_blank" class="btn-primary">View Full Portfolio →</a>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section id="instagram">
+  <div class="instagram-inner">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center">✦ &nbsp; Follow My Work</p>
+      <h2 class="section-title" style="text-align:center">Instagram <em>Feed</em></h2>
+    </div>
+    <div class="instagram-card reveal reveal-delay-2">
+      <span class="ig-icon">📸</span>
+      <div class="ig-handle">@uk_editz.1</div>
+      <p class="ig-desc">Follow for daily cinematic edits, behind the scenes, color grading tips, and visual storytelling inspiration. New content every week.</p>
+      <div class="ig-meta">
+        <div class="ig-stat">
+          <div class="ig-num">500+</div>
+          <div class="ig-label">Posts</div>
+        </div>
+        <div class="ig-stat">
+          <div class="ig-num">10K+</div>
+          <div class="ig-label">Followers</div>
+        </div>
+        <div class="ig-stat">
+          <div class="ig-num">1M+</div>
+          <div class="ig-label">Views</div>
+        </div>
+      </div>
+      <a href="https://instagram.com/uk_editz.1" target="_blank" class="btn-primary">Open Instagram Profile →</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="reveal" style="text-align:center">
+    <p class="section-label">✦ &nbsp; How I Work</p>
+    <h2 class="section-title">The Creative <em>Process</em></h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-dot">💬</div>
+      <h3 class="step-name">Discovery Call</h3>
+      <p class="step-desc">We discuss your vision, goals, style preferences, and project requirements to align on creative direction.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-dot">📂</div>
+      <h3 class="step-name">Footage Review</h3>
+      <p class="step-desc">I analyze your raw footage, select the best moments, and develop an editing strategy that tells your story.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-dot">✂️</div>
+      <h3 class="step-name">Edit & Grade</h3>
+      <p class="step-desc">Precision editing, color grading, sound design, and motion graphics are applied to elevate every frame.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-4">
+      <div class="step-dot">🚀</div>
+      <h3 class="step-name">Deliver & Refine</h3>
+      <p class="step-desc">Final delivery in your preferred format with revision rounds until the edit perfectly matches your vision.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-info reveal">
+      <p class="section-label">✦ &nbsp; Get In Touch</p>
+      <h2 class="section-title">Let's Create<br><em>Together</em></h2>
+      <div class="divider"></div>
+      <p class="section-desc" style="margin-bottom: 48px;">Have a project in mind? Let's bring your vision to life. Reach out and let's create something cinematic.</p>
+
+      <a href="tel:+919699989089" class="contact-detail">
+        <div class="contact-icon">📞</div>
+        <div class="contact-detail-text">
+          <div class="contact-detail-label">Phone</div>
+          <div class="contact-detail-val">+91 9699989089</div>
+        </div>
+      </a>
+
+      <a href="mailto:kambleupen@gmail.com" class="contact-detail">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-detail-text">
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-val">kambleupen@gmail.com</div>
+        </div>
+      </a>
+
+      <a href="https://instagram.com/uk_editz.1" target="_blank" class="contact-detail">
+        <div class="contact-icon">📸</div>
+        <div class="contact-detail-text">
+          <div class="contact-detail-label">Instagram</div>
+          <div class="contact-detail-val">@uk_editz.1</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="contact-form-wrap reveal reveal-delay-2">
+      <h3 class="form-title">Send a Message</h3>
+      <p class="form-sub">I'll get back to you within 24 hours.</p>
+      <form id="contactForm" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Type</label>
+          <select class="form-input" style="cursor:pointer">
+            <option value="" style="background:#0d1117">Select a service...</option>
+            <option style="background:#0d1117">Cinematic Video Editing</option>
+            <option style="background:#0d1117">Instagram Reels Editing</option>
+            <option style="background:#0d1117">YouTube Video Editing</option>
+            <option style="background:#0d1117">Short Film Editing</option>
+            <option style="background:#0d1117">Color Grading</option>
+            <option style="background:#0d1117">Aesthetic Video Editing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Message</label>
+          <textarea class="form-textarea" placeholder="Tell me about your project, timeline, and vision..." required></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Message ✦</button>
+      </form>
+      <div class="form-success" id="formSuccess">
+        ✦ &nbsp; Message sent! I'll be in touch within 24 hours.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="glow-line"></div>
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">UK<span> Editz</span></div>
+      <div class="footer-tagline">Cinematic Video Editing &amp; Visual Storytelling</div>
+      <div class="footer-social">
+        <a href="https://instagram.com/uk_editz.1" target="_blank" class="social-btn" title="Instagram">📸</a>
+        <a href="mailto:kambleupen@gmail.com" class="social-btn" title="Email">✉️</a>
+        <a href="tel:+919699989089" class="social-btn" title="Phone">📞</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services">Cinematic Editing</a></li>
+        <li><a href="#services">Reels Editing</a></li>
+        <li><a href="#services">YouTube Editing</a></li>
+        <li><a href="#services">Short Film</a></li>
+        <li><a href="#services">Color Grading</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 UK Editz. All rights reserved.</div>
+    <div class="footer-credit">Crafted with <span>♥</span> by UK Editz</div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // NAV SCROLL
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // REVEAL ON SCROLL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // MOBILE MENU
+  function openMobileMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+  function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+  // PORTFOLIO FILTER
+  function filterPortfolio(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.portfolio-item').forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  // CONTACT FORM
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    setTimeout(() => {
+      e.target.style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
+    }, 1200);
+  }
+
+  // SMOOTH ACTIVE NAV
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) cur = s.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--gold)' : '';
+    });
+  });
+</script>
+</body>
+</html>
